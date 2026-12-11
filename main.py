@@ -60,6 +60,8 @@ def gate(line: str) -> str:
     stripped = line.strip()
     if not stripped:
         raise ValueError("entry is blank")
+    if line != stripped:
+        raise ValueError("entry has leading or trailing whitespace")
     if "\n" in line or "\r" in line:
         raise ValueError("entry must be a single line")
     if len(line) > MAX_CHARS:
@@ -70,7 +72,12 @@ def gate(line: str) -> str:
 def main() -> None:
     out = resolve_output()
     out.mkdir(parents=True, exist_ok=True)
-    (out / "entry.txt").write_text(gate(STATUS), encoding="utf-8")
+    text = gate(STATUS)
+    target = out / "entry.txt"
+    target.write_text(text, encoding="utf-8")
+    written = target.read_text(encoding="utf-8")
+    if written != text or len(written) > MAX_CHARS:
+        raise ValueError("entry did not round-trip cleanly")
 
 
 if __name__ == "__main__":
